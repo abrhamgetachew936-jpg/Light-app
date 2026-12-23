@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light plus</title>
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--ink:#17163a;--main:#3b32b8;--line:#d9dbea;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#121130;--card:#1d1c42;--ink:#f1f0ff;--main:#6d63e8;--line:#34336a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Ethiopic",sans-serif}
+main{max-width:420px;margin:auto;padding:20px}
+h1{text-align:center}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+input[type=text],input[type=email],input[type=password],button{width:100%;font:inherit;padding:11px;margin-top:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button{background:var(--main);color:#fff;border:0}
+label{display:block;margin-top:10px}
+#msg{font-weight:700;min-height:1.6em}
+</style>
+</head>
+<body>
+<main>
+<h1>Light plus</h1>
+<section id="auth">
+  <form id="form">
+    <input id="name" type="text" placeholder="ስም (ለምዝገባ)" autocomplete="name">
+    <input id="email" type="email" placeholder="ኢሜይል" autocomplete="email" required>
+    <input id="pass" type="password" placeholder="የይለፍ ቃል (ቢያንስ 8)" minlength="8" required>
+    <label><input id="age" type="checkbox"> ዕድሜዬ 18 ወይም ከዚያ በላይ ነው</label>
+    <button value="signup">ተመዝገብ</button>
+    <button value="login">ግባ</button>
+  </form>
+</section>
+<section id="me" hidden>
+  <h2 id="hello"></h2>
+  <p>ነፃ point፦ <b id="free"></b></p>
+  <p>የgift point፦ <b id="gift"></b></p>
+  <p>Coin፦ <b id="coins"></b></p>
+  <button id="out">ውጣ</button>
+</section>
+<p id="msg" role="status"></p>
+</main>
+<script>
+const URL_='https://wisyswwhusiqjaygqsbu.supabase.co';
+const KEY='sb_publishable_KAwxma57OHa-7ZrD2UVNSA_uuPsz0my';
+const $=i=>document.getElementById(i);
+const say=t=>$('msg').textContent=t;
+async function api(path,body,token){
+  const h={apikey:KEY,'Content-Type':'application/json'};
+  if(token)h.Authorization='Bearer '+token;
+  const r=await fetch(URL_+path,{method:body?'POST':'GET',headers:h,body:body&&JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.msg||d.error_description||d.message||r.status);
+  return d;
+}
+async function show(token){
+  const [p]=await api('/rest/v1/profiles?select=name,free_points,gift_points,coins',null,token);
+  if(!p)throw new Error('መገለጫ አልተገኘም');
+  $('hello').textContent='ሰላም '+(p.name||'');
+  $('free').textContent=p.free_points;$('gift').textContent=p.gift_points;$('coins').textContent=p.coins;
+  $('auth').hidden=true;$('me').hidden=false;say('');
+}
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const signup=e.submitter&&e.submitter.value=='signup';
+  const email=$('email').value.trim(),password=$('pass').value,name=$('name').value.trim();
+  if(signup&&(!name||!$('age').checked))return say('ስምህን ጻፍና ዕድሜህን አረጋግጥ።');
+  say('እባክህ ጠብቅ...');
+  try{
+    if(signup){
+      const d=await api('/auth/v1/signup',{email,password,data:{name}});
+      if(d.access_token)await show(d.access_token);
+      else say('ኢሜይልህን ከፍተህ ማረጋገጫውን ንካ፤ ከዚያ "ግባ"ን ተጫን።');
+    }else{
+      const d=await api('/auth/v1/token?grant_type=password',{email,password});
+      await show(d.access_token);
+    }
+  }catch(err){say('አልተሳካም፦ '+err.message)}
+});
+$('out').onclick=()=>location.reload();
+</script>
+</body>
+</html>
