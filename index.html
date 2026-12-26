@@ -15,12 +15,13 @@ h1{text-align:center}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 input[type=text],input[type=email],input[type=password],button{width:100%;font:inherit;padding:11px;margin-top:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 button{background:var(--main);color:#fff;border:0}
+button:disabled{opacity:.5}
 label{display:block;margin-top:10px}
 #list button{background:var(--bg);color:var(--ink);border:1px solid var(--line);text-align:left}
 #seats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
 .seat{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center}
 .seat:first-child{border:3px solid var(--gold);color:var(--gold);font-weight:700}
-#msg{font-weight:700;min-height:1.6em}
+#msg{font-weight:700;min-height:1.6em;position:sticky;bottom:0;background:var(--bg)}
 </style>
 </head>
 <body>
@@ -55,24 +56,28 @@ label{display:block;margin-top:10px}
   </section>
   <section id="room" hidden>
     <h2 id="roomname"></h2>
+    <p id="count"></p>
     <div id="seats"></div>
+    <button id="mic" disabled>ማይክ ክፈት</button>
     <button id="back">ተመለስ</button>
   </section>
 </div>
 <p id="msg" role="status"></p>
 </main>
+<script src="https://download.agora.io/sdk/release/AgoraRTC_N.js"></script>
 <script>
 const URL_='https://wisyswwhusiqjaygqsbu.supabase.co';
 const KEY='sb_publishable_KAwxma57OHa-7ZrD2UVNSA_uuPsz0my';
 const $=i=>document.getElementById(i);
 const say=t=>$('msg').textContent=t;
 let token='';
+let client=null,mic=null;
 async function api(path,body){
   const h={apikey:KEY,'Content-Type':'application/json'};
   if(token)h.Authorization='Bearer '+token;
   const r=await fetch(URL_+path,{method:body?'POST':'GET',headers:h,body:body&&JSON.stringify(body)});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.msg||d.error_description||d.message||r.status);
+  if(!r.ok)throw new Error(d.msg||d.error_description||d.message||d.error||r.status);
   return d;
 }
 async function show(t){
@@ -89,21 +94,74 @@ async function loadRooms(){
   $('list').replaceChildren(...rooms.map(r=>{
     const b=document.createElement('button');
     b.textContent=r.title;
-    b.onclick=()=>openRoom(r.title);
+    b.onclick=()=>openRoom(r);
     return b;
   }));
   if(!rooms.length)$('list').textContent='ገና ክፍል የለም። የመጀመሪያውን ይፍጠሩ።';
 }
-function openRoom(title){
-  $('roomname').textContent=title;
+async function openRoom(room){
+  $('roomname').textContent=room.title;
   $('seats').replaceChildren(...Array.from({length:8},(_,i)=>{
     const s=document.createElement('div');
     s.className='seat';s.textContent=i+1;
     return s;
   }));
   $('rooms').hidden=true;$('room').hidden=false;
+  await joinVoice(String(room.id));
 }
-$('back').onclick=()=>{$('room').hidden=true;$('rooms').hidden=false};
+async function joinVoice(channel){
+  await leaveVoice();
+  if(!window.AgoraRTC)return say('የድምፅ ፕሮግራሙ አልተጫነም። ኢንተርኔትዎን አይተው ገጹን ያድሱ።');
+  say('ድምፅ በማገናኘት ላይ...');
+  const c=AgoraRTC.createClient({mode:'rtc',codec:'vp8'});
+  client=c;
+  const count=()=>{if(client===c)$('count').textContent='በክፍሉ ያሉ፦ '+(c.remoteUsers.length+1)};
+  c.on('user-joined',count);
+  c.on('user-left',count);
+  c.on('user-published',async(user,type)=>{
+    if(type!=='audio')return;
+    try{await c.subscribe(user,type);user.audioTrack.play()}
+    catch(e){say('ድምፅ መስማት አልተቻለም፦ '+e.message)}
+  });
+  c.on('token-privilege-will-expire',async()=>{
+    try{const d=await api('/functions/v1/smart-service',{channel});await c.renewToken(d.token)}
+    catch(e){say('ግንኙነቱን ማደስ አልተቻለም፦ '+e.message)}
+  });
+  try{
+    const d=await api('/functions/v1/smart-service',{channel});
+    if(client!==c)return;
+    await c.join(d.appId,channel,d.token,d.uid);
+    if(client!==c)return void await c.leave();
+    $('mic').disabled=false;count();say('ተገናኝቷል። ለመናገር ማይክ ይክፈቱ።');
+  }catch(e){if(client===c)say('ድምፅ አልተገናኘም፦ '+e.message)}
+}
+async function toggleMic(){
+  const c=client;
+  if(!c)return;
+  $('mic').disabled=true;
+  try{
+    if(mic){
+      await c.unpublish(mic);mic.close();mic=null;
+      $('mic').textContent='ማይክ ክፈት';say('ማይክ ተዘግቷል።');
+    }else{
+      const t=await AgoraRTC.createMicrophoneAudioTrack();
+      if(client!==c)return t.close();
+      try{await c.publish(t)}catch(e){t.close();throw e}
+      mic=t;
+      $('mic').textContent='ማይክ ዝጋ';say('ማይክ ተከፍቷል። ይናገሩ።');
+    }
+  }catch(e){say('ማይክ አልሠራም፦ '+e.message)}
+  if(client===c)$('mic').disabled=false;
+}
+async function leaveVoice(){
+  const c=client;
+  client=null;
+  if(mic){mic.close();mic=null}
+  $('mic').disabled=true;$('mic').textContent='ማይክ ክፈት';$('count').textContent='';
+  if(c)await c.leave().catch(()=>{});
+}
+$('mic').onclick=toggleMic;
+$('back').onclick=async()=>{await leaveVoice();say('');$('room').hidden=true;$('rooms').hidden=false};
 $('reload').onclick=()=>loadRooms().catch(e=>say('አልተሳካም፦ '+e.message));
 $('newroom').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -134,7 +192,7 @@ $('form').addEventListener('submit',async e=>{
     }
   }catch(err){say('አልተሳካም፦ '+err.message)}
 });
-$('out').onclick=()=>location.reload();
+$('out').onclick=async()=>{await leaveVoice();location.reload()};
 </script>
 </body>
 </html>
