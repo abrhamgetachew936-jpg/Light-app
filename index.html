@@ -25,6 +25,7 @@ label{display:block;margin-top:10px}
 #seats .mine{background:var(--main);color:#fff}
 #card{position:fixed;left:0;right:0;bottom:0;max-width:420px;max-height:80vh;overflow:auto;margin:auto;z-index:2;box-shadow:0 0 0 100vmax #0007}
 #chat p{margin:4px 0;overflow-wrap:anywhere}
+#banner{position:fixed;top:12px;left:12px;right:12px;z-index:3;text-align:center;font-weight:700;background:#ffc83d;color:#17163a;border-radius:12px;padding:12px}
 #msg{font-weight:700;min-height:1.6em;position:sticky;bottom:0;background:var(--bg)}
 </style>
 </head>
@@ -50,6 +51,10 @@ label{display:block;margin-top:10px}
     <p>Coin፦ <b id="coins"></b></p>
     <button id="inbox">📩 መልዕክቶች</button>
     <div id="senders"></div>
+    <h3>🛒 ሱቅ (ለ30 ቀን)</h3>
+    <select id="color" aria-label="የስም ቀለም"><option value="#d99a00">ወርቃማ</option><option value="#e6468c">ሮዝ</option><option value="#1f9d55">አረንጓዴ</option><option value="#e0453a">ቀይ</option></select>
+    <button id="bcolor">የስም ቀለም፦ 500 coin (ለVIP ነፃ)</button>
+    <button id="bvip">👑 VIP፦ 4,000 coin</button>
     <button id="out">ውጣ</button>
   </section>
   <section id="rooms">
@@ -72,6 +77,7 @@ label{display:block;margin-top:10px}
     <button id="back">ተመለስ</button>
   </section>
 </div>
+<div id="banner" hidden></div>
 <p id="msg" role="status"></p>
 <section id="card" hidden>
   <h2 id="cname"></h2>
@@ -133,13 +139,35 @@ async function loadRooms(){
   }));
   if(!rooms.length)$('list').textContent='ገና ክፍል የለም። የመጀመሪያውን ይፍጠሩ።';
 }
+let perks=[],seen=null;
+const perk=id=>perks.find(p=>p.user_id===id)||{};
+const active=t=>t&&new Date(t)>new Date();
+function banner(t){
+  $('banner').textContent=t;$('banner').hidden=false;
+  setTimeout(()=>$('banner').hidden=true,3000);
+}
+async function buy(item){
+  if(!confirm(item==='vip'?'VIP በ4,000 coin ይግዙ?':'የስም ቀለሙን ይውሰዱ?'))return;
+  $('bvip').disabled=$('bcolor').disabled=true;
+  try{
+    const d=await api('/rest/v1/rpc/buy',{p_item:item,p_color:$('color').value});
+    $('coins').textContent=d.coins;say('ተሳክቷል ✅');
+  }catch(e){say('አልተሳካም፦ '+e.message)}
+  $('bvip').disabled=$('bcolor').disabled=false;
+}
+$('bvip').onclick=()=>buy('vip');
+$('bcolor').onclick=()=>buy('color');
 function drawSeats(){
   const n=Math.max(Number($('size').value),...seats.map(s=>s.seat_no));
   $('seats').replaceChildren(...Array.from({length:n},(_,i)=>{
     const no=i+1,who=seats.find(s=>s.seat_no===no);
     const b=document.createElement('button');
     b.className='seat'+(no<=5?' gold':'')+(who?' taken':'')+(who&&who.user_id===userId?' mine':'');
-    b.textContent=who?who.name:no;
+    const k=who?perk(who.user_id):{},vip=active(k.vip_until);
+    b.textContent=who?(vip?'👑 ':'')+who.name:no;
+    if(who&&(vip||active(k.color_until))&&k.color){
+      b.style.color=k.color;b.style.background='#17163a';b.style.borderColor=k.color;
+    }
     b.onclick=()=>tapSeat(no);
     return b;
   }));
@@ -149,7 +177,13 @@ async function loadSeats(){
   if(id===null)return;
   const data=await api('/rest/v1/seats?select=seat_no,user_id,name&room_id=eq.'+encodeURIComponent(id));
   if(roomId!==id)return;
-  seats=data;drawSeats();
+  const ids=data.map(x=>x.user_id);
+  const pk=ids.length?await api('/rest/v1/perks?select=*&user_id=in.('+ids.join(',')+')').catch(()=>[]):[];
+  if(roomId!==id)return;
+  seats=data;perks=pk;drawSeats();
+  if(seen)data.filter(x=>!seen.includes(x.user_id)&&active(perk(x.user_id).vip_until))
+    .forEach(x=>banner('👑 '+x.name+' ገብቷል ✨'));
+  seen=ids;
 }
 const mySeatPath=id=>'/rest/v1/seats?room_id=eq.'+encodeURIComponent(id)+'&user_id=eq.'+userId;
 async function tapSeat(no){
@@ -249,7 +283,7 @@ async function leaveSeat(){
 }
 async function openRoom(room){
   $('roomname').textContent=room.title;
-  roomId=String(room.id);seats=[];drawSeats();
+  roomId=String(room.id);seats=[];seen=null;drawSeats();
   $('rooms').hidden=true;$('room').hidden=false;
   clearInterval(timer);
   timer=setInterval(async()=>{
