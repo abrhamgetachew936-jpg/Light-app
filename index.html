@@ -93,6 +93,8 @@ label{display:block;margin-top:10px}
       <button>✉️ ላክ</button>
     </form>
   </div>
+  <button id="block">🚫 አግድ</button>
+  <button id="report">⚠️ ሪፖርት</button>
   <button id="leave">ከወንበር ውረድ</button>
   <button id="close">ዝጋ</button>
   <p id="cmsg" role="status"></p>
@@ -200,7 +202,9 @@ async function tapSeat(no){
   await loadSeats().catch(()=>{});
   busy=false;
 }
-let card=null,following=false;
+let card=null,following=false,blocked=false;
+const blockPath=id=>'/rest/v1/blocks?blocker=eq.'+userId+'&blocked=eq.'+id;
+function showBlock(){$('block').textContent=blocked?'እገዳውን አንሳ':'🚫 አግድ'}
 const fail=e=>say('አልተሳካም፦ '+e.message);
 function showFollow(){$('follow').textContent=following?'✓ እየተከተሉ ነው':'ተከተል'}
 const followPath=id=>'/rest/v1/follows?follower=eq.'+userId+'&followed=eq.'+id;
@@ -208,7 +212,8 @@ async function openCard(id,name){
   card=id;following=false;
   const self=id===userId;
   $('cname').textContent=name;$('chat').replaceChildren();$('text').value='';
-  $('follow').hidden=self;$('talk').hidden=self;
+  $('follow').hidden=self;$('block').hidden=$('report').hidden=self;
+  blocked=false;showBlock();$('talk').hidden=self;
   $('leave').hidden=!(self&&roomId!==null);
   $('cgift').hidden=roomId===null;
   showFollow();say('');$('card').hidden=false;
@@ -217,6 +222,9 @@ async function openCard(id,name){
     const f=await api(followPath(id)+'&select=followed');
     if(card!==id)return;
     following=f.length>0;showFollow();
+    const bl=await api(blockPath(id)+'&select=blocked');
+    if(card!==id)return;
+    blocked=bl.length>0;showBlock();
     await loadChat();
   }catch(e){fail(e)}
 }
@@ -234,6 +242,20 @@ async function loadChat(){
 }
 setInterval(()=>loadChat().catch(()=>{}),4000);
 $('close').onclick=closeCard;
+$('block').onclick=async()=>{
+  const id=card;
+  try{
+    if(blocked)await api(blockPath(id),null,'DELETE');
+    else await api('/rest/v1/blocks',{blocked:id});
+    if(card===id){blocked=!blocked;showBlock();say(blocked?'ታግዷል። መልዕክት ሊልክልዎ አይችልም።':'እገዳው ተነስቷል።')}
+  }catch(e){fail(e)}
+};
+$('report').onclick=async()=>{
+  const id=card,reason=(prompt('ምክንያቱን ይጻፉ፦')||'').trim().slice(0,500);
+  if(!reason)return;
+  try{await api('/rest/v1/reports',{reported:id,reason});say('ሪፖርቱ ተልኳል።')}
+  catch(e){fail(e)}
+};
 $('follow').onclick=async()=>{
   const id=card;
   try{
@@ -265,7 +287,8 @@ $('leave').onclick=async()=>{
 $('inbox').onclick=async()=>{
   try{
     const d=await api('/rest/v1/messages?select=from_id,from_name&to_id=eq.'+userId+'&order=id.desc&limit=100');
-    const list=[...new Map(d.map(m=>[m.from_id,m.from_name]))];
+    const bl=(await api('/rest/v1/blocks?select=blocked&blocker=eq.'+userId)).map(x=>x.blocked);
+    const list=[...new Map(d.filter(m=>!bl.includes(m.from_id)).map(m=>[m.from_id,m.from_name]))];
     $('senders').replaceChildren(...list.map(([id,name])=>{
       const b=document.createElement('button');
       b.textContent='✉️ '+name;
