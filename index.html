@@ -46,6 +46,8 @@ label{display:block;margin-top:10px}
 <div id="me" hidden>
   <section>
     <h2 id="hello"></h2>
+    <p>ID: <b id="pid"></b></p>
+    <p id="total" hidden></p>
     <p>ነፃ point፦ <b id="free"></b></p>
     <p>ዛሬ፦ <b id="today">-</b> / 10000</p>
     <p>የgift point፦ <b id="gift"></b></p>
@@ -160,12 +162,16 @@ async function api(path,body,method){
 async function show(t){
   token=t;
   userId=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub;
-  const [p]=await api('/rest/v1/profiles?select=name,free_points,gift_points,coins');
+  const [p]=await api('/rest/v1/profiles?select=name,free_points,gift_points,coins,public_id');
   if(!p)throw new Error('መገለጫ አልተገኘም');
   userName=p.name||tr('እንግዳ');
   $('hello').textContent=tr('ሰላም ')+userName;
   $('free').textContent=p.free_points;$('gift').textContent=p.gift_points;$('coins').textContent=p.coins;
   $('auth').hidden=true;$('me').hidden=false;say('');
+  $('pid').textContent=p.public_id;
+  api('/rest/v1/rpc/user_count',{}).then(n=>{
+    if(typeof n==='number'){$('total').textContent='👥 Users: '+n;$('total').hidden=false}
+  }).catch(()=>{});
   api('/rest/v1/pay_info?select=info').then(d=>$('payinfo').textContent=d[0]?d[0].info:'').catch(()=>{});
   await loadRooms();
 }
