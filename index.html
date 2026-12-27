@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="am">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,6 +32,7 @@ label{display:block;margin-top:10px}
 <body>
 <main>
 <h1>Light plus</h1>
+<select id="lang" aria-label="Language"><option value="en">English</option><option value="am">አማርኛ</option><option value="om">Afaan Oromoo</option><option value="zh">中文</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="ar">العربية</option></select>
 <section id="auth">
   <form id="form">
     <input id="name" type="text" placeholder="ስም (ለምዝገባ)" autocomplete="name">
@@ -112,7 +113,36 @@ label{display:block;margin-top:10px}
 const URL_='https://wisyswwhusiqjaygqsbu.supabase.co';
 const KEY='sb_publishable_KAwxma57OHa-7ZrD2UVNSA_uuPsz0my';
 const $=i=>document.getElementById(i);
-const say=t=>{$('msg').textContent=t;$('cmsg').textContent=t};
+let lang='en';try{lang=localStorage.getItem('lang')||'en'}catch(e){}
+const T={"en":{"ስም (ለምዝገባ)":"Name (for sign-up)","ኢሜይል":"Email","የይለፍ ቃል (ቢያንስ 8)":"Password (at least 8)","ዕድሜዬ 18 ወይም ከዚያ በላይ ነው":"I am 18 or older","ተመዝገብ":"Sign up","ግባ":"Log in","ነፃ point፦":"Free points:","ዛሬ፦":"Today:","የgift point፦":"Gift points:","Coin፦":"Coins:","📩 መልዕክቶች":"📩 Messages","🛒 ሱቅ (ለ30 ቀን)":"🛒 Shop (30 days)","የስም ቀለም":"Name color","ወርቃማ":"Gold","ሮዝ":"Pink","አረንጓዴ":"Green","ቀይ":"Red","የስም ቀለም፦ 500 coin (ለVIP ነፃ)":"Name color: 500 coins (free for VIP)","👑 VIP፦ 4,000 coin":"👑 VIP: 4,000 coins","💰 Coin ግዛ":"💰 Buy coins","ጥቅል":"Package","1,000 coin፦ 15 ብር":"1,000 coins: 15 birr","10,000 coin፦ 150 ብር":"10,000 coins: 150 birr","100,000 coin፦ 1500 ብር":"100,000 coins: 1500 birr","የክፍያ Transaction ቁጥር":"Payment transaction number","ጥያቄ ላክ":"Send request","ውጣ":"Log out","ክፍሎች":"Rooms","የክፍል ስም":"Room name","ክፍል ፍጠር":"Create room","ዝርዝሩን አድስ":"Refresh list","የወንበር ብዛት":"Number of seats","ማይክ ክፈት":"Open mic","ማይክ ዝጋ":"Close mic","ተመለስ":"Back","ተከተል":"Follow","✓ እየተከተሉ ነው":"✓ Following","የCoin ብዛት":"Coin amount","🎁 ስጦታ ላክ":"🎁 Send gift","መልዕክት ይጻፉ":"Write a message","✉️ ላክ":"✉️ Send","🚫 አግድ":"🚫 Block","እገዳውን አንሳ":"Unblock","⚠️ ሪፖርት":"⚠️ Report","ከወንበር ውረድ":"Leave seat","ዝጋ":"Close","መገለጫ አልተገኘም":"Profile not found","እንግዳ":"Guest","ሰላም":"Hello","ገና ክፍል የለም። የመጀመሪያውን ይፍጠሩ።":"No rooms yet. Create the first one.","የድምፅ ፕሮግራሙ አልተጫነም። ኢንተርኔትዎን አይተው ገጹን ያድሱ።":"Voice did not load. Check your internet and refresh.","ድምፅ በማገናኘት ላይ...":"Connecting voice...","በክፍሉ ያሉ፦":"In the room:","ድምፅ መስማት አልተቻለም፦":"Could not play audio:","ግንኙነቱን ማደስ አልተቻለም፦":"Could not renew the connection:","ተገናኝቷል። ለመናገር ማይክ ይክፈቱ።":"Connected. Open the mic to speak.","ድምፅ አልተገናኘም፦":"Voice not connected:","ማይክ ተዘግቷል።":"Mic closed.","ማይክ ተከፍቷል። ይናገሩ።":"Mic open. Speak.","ማይክ አልሠራም፦":"Mic failed:","አልተሳካም፦":"Failed:","ክፍሉ ተፈጥሯል።":"Room created.","ስምህን ጻፍና ዕድሜህን አረጋግጥ።":"Enter your name and confirm your age.","እባክህ ጠብቅ...":"Please wait...","ኢሜይልህን ከፍተህ ማረጋገጫውን ንካ፤ ከዚያ \"ግባ\"ን ተጫን።":"Open your email, tap the confirmation, then press \"Log in\".","ወንበሮቹ አልተጫኑም፦":"Seats did not load:","ይህ ወንበር ተይዟል።":"This seat is taken.","ከወንበሩ ወርደዋል።":"You left the seat.","ስጦታው ተልኳል 🎁":"Gift sent 🎁","ታግዷል። መልዕክት ሊልክልዎ አይችልም።":"Blocked. They cannot message you.","እገዳው ተነስቷል።":"Unblocked.","ምክንያቱን ይጻፉ፦":"Write the reason:","ሪፖርቱ ተልኳል።":"Report sent.","መልዕክት የለም።":"No messages.","እኔ፦":"Me:","VIP በ4,000 coin ይግዙ?":"Buy VIP for 4,000 coins?","የስም ቀለሙን ይውሰዱ?":"Get this name color?","ተሳክቷል ✅":"Done ✅","ገብቷል":"has joined","ጥያቄዎ ተልኳል። ከተረጋገጠ በኋላ coin ይገባል።":"Request sent. Coins arrive after it is verified.","ይህ Transaction ቁጥር ቀድሞ ተልኳል።":"This transaction number was already sent.","የተሳሳተ መጠን":"Wrong amount","ሰውየው ወንበር ላይ የለም":"That person is not on a seat","በቂ coin የለዎትም":"Not enough coins","የተሳሳተ ምርጫ":"Wrong choice","የተሳሳተ ጥያቄ":"Invalid request","ወንበር # ላይ ተቀምጠዋል።":"You are on seat #."},"zh":{"ስም (ለምዝገባ)":"姓名（注册用）","ኢሜይል":"邮箱","የይለፍ ቃል (ቢያንስ 8)":"密码（至少8位）","ዕድሜዬ 18 ወይም ከዚያ በላይ ነው":"我已年满18岁","ተመዝገብ":"注册","ግባ":"登录","ነፃ point፦":"免费积分：","ዛሬ፦":"今日：","የgift point፦":"礼物积分：","Coin፦":"金币：","📩 መልዕክቶች":"📩 消息","🛒 ሱቅ (ለ30 ቀን)":"🛒 商店（30天）","የስም ቀለም":"名字颜色","ወርቃማ":"金色","ሮዝ":"粉色","አረንጓዴ":"绿色","ቀይ":"红色","የስም ቀለም፦ 500 coin (ለVIP ነፃ)":"名字颜色：500金币（VIP免费）","👑 VIP፦ 4,000 coin":"👑 VIP：4,000金币","💰 Coin ግዛ":"💰 购买金币","ጥቅል":"套餐","1,000 coin፦ 15 ብር":"1,000金币：15比尔","10,000 coin፦ 150 ብር":"10,000金币：150比尔","100,000 coin፦ 1500 ብር":"100,000金币：1500比尔","የክፍያ Transaction ቁጥር":"付款交易号","ጥያቄ ላክ":"发送请求","ውጣ":"退出","ክፍሎች":"房间","የክፍል ስም":"房间名称","ክፍል ፍጠር":"创建房间","ዝርዝሩን አድስ":"刷新列表","የወንበር ብዛት":"座位数量","ማይክ ክፈት":"开麦","ማይክ ዝጋ":"关麦","ተመለስ":"返回","ተከተል":"关注","✓ እየተከተሉ ነው":"✓ 已关注","የCoin ብዛት":"金币数量","🎁 ስጦታ ላክ":"🎁 送礼物","መልዕክት ይጻፉ":"写消息","✉️ ላክ":"✉️ 发送","🚫 አግድ":"🚫 屏蔽","እገዳውን አንሳ":"取消屏蔽","⚠️ ሪፖርት":"⚠️ 举报","ከወንበር ውረድ":"离开座位","ዝጋ":"关闭","መገለጫ አልተገኘም":"未找到资料","እንግዳ":"访客","ሰላም":"你好","ገና ክፍል የለም። የመጀመሪያውን ይፍጠሩ።":"还没有房间，创建第一个吧。","የድምፅ ፕሮግራሙ አልተጫነም። ኢንተርኔትዎን አይተው ገጹን ያድሱ።":"语音未加载，请检查网络并刷新。","ድምፅ በማገናኘት ላይ...":"正在连接语音...","በክፍሉ ያሉ፦":"房间人数：","ድምፅ መስማት አልተቻለም፦":"无法播放声音：","ግንኙነቱን ማደስ አልተቻለም፦":"无法续接连接：","ተገናኝቷል። ለመናገር ማይክ ይክፈቱ።":"已连接，开麦即可说话。","ድምፅ አልተገናኘም፦":"语音未连接：","ማይክ ተዘግቷል።":"麦克风已关闭。","ማይክ ተከፍቷል። ይናገሩ።":"麦克风已打开，请讲话。","ማይክ አልሠራም፦":"麦克风失败：","አልተሳካም፦":"失败：","ክፍሉ ተፈጥሯል።":"房间已创建。","ስምህን ጻፍና ዕድሜህን አረጋግጥ።":"请输入姓名并确认年龄。","እባክህ ጠብቅ...":"请稍候...","ኢሜይልህን ከፍተህ ማረጋገጫውን ንካ፤ ከዚያ \"ግባ\"ን ተጫን።":"打开邮箱点击确认链接，然后点“登录”。","ወንበሮቹ አልተጫኑም፦":"座位未加载：","ይህ ወንበር ተይዟል።":"该座位已被占用。","ከወንበሩ ወርደዋል።":"你已离开座位。","ስጦታው ተልኳል 🎁":"礼物已送出 🎁","ታግዷል። መልዕክት ሊልክልዎ አይችልም።":"已屏蔽，对方无法给你发消息。","እገዳው ተነስቷል።":"已取消屏蔽。","ምክንያቱን ይጻፉ፦":"请填写原因：","ሪፖርቱ ተልኳል።":"举报已发送。","መልዕክት የለም።":"没有消息。","እኔ፦":"我：","VIP በ4,000 coin ይግዙ?":"用4,000金币购买VIP？","የስም ቀለሙን ይውሰዱ?":"使用这个名字颜色？","ተሳክቷል ✅":"完成 ✅","ገብቷል":"进来了","ጥያቄዎ ተልኳል። ከተረጋገጠ በኋላ coin ይገባል።":"请求已发送，核实后金币到账。","ይህ Transaction ቁጥር ቀድሞ ተልኳል።":"该交易号已提交过。","የተሳሳተ መጠን":"数量错误","ሰውየው ወንበር ላይ የለም":"对方不在座位上","በቂ coin የለዎትም":"金币不足","የተሳሳተ ምርጫ":"选择错误","የተሳሳተ ጥያቄ":"请求无效","ወንበር # ላይ ተቀምጠዋል።":"你已坐在#号座位。"},"es":{"ስም (ለምዝገባ)":"Nombre (registro)","ኢሜይል":"Correo","የይለፍ ቃል (ቢያንስ 8)":"Contraseña (mínimo 8)","ዕድሜዬ 18 ወይም ከዚያ በላይ ነው":"Tengo 18 años o más","ተመዝገብ":"Registrarse","ግባ":"Entrar","ነፃ point፦":"Puntos gratis:","ዛሬ፦":"Hoy:","የgift point፦":"Puntos de regalo:","Coin፦":"Monedas:","📩 መልዕክቶች":"📩 Mensajes","🛒 ሱቅ (ለ30 ቀን)":"🛒 Tienda (30 días)","የስም ቀለም":"Color del nombre","ወርቃማ":"Dorado","ሮዝ":"Rosa","አረንጓዴ":"Verde","ቀይ":"Rojo","የስም ቀለም፦ 500 coin (ለVIP ነፃ)":"Color del nombre: 500 monedas (gratis con VIP)","👑 VIP፦ 4,000 coin":"👑 VIP: 4.000 monedas","💰 Coin ግዛ":"💰 Comprar monedas","ጥቅል":"Paquete","1,000 coin፦ 15 ብር":"1.000 monedas: 15 birr","10,000 coin፦ 150 ብር":"10.000 monedas: 150 birr","100,000 coin፦ 1500 ብር":"100.000 monedas: 1500 birr","የክፍያ Transaction ቁጥር":"Número de transacción","ጥያቄ ላክ":"Enviar solicitud","ውጣ":"Salir","ክፍሎች":"Salas","የክፍል ስም":"Nombre de la sala","ክፍል ፍጠር":"Crear sala","ዝርዝሩን አድስ":"Actualizar lista","የወንበር ብዛት":"Número de asientos","ማይክ ክፈት":"Abrir micro","ማይክ ዝጋ":"Cerrar micro","ተመለስ":"Volver","ተከተል":"Seguir","✓ እየተከተሉ ነው":"✓ Siguiendo","የCoin ብዛት":"Cantidad de monedas","🎁 ስጦታ ላክ":"🎁 Enviar regalo","መልዕክት ይጻፉ":"Escribe un mensaje","✉️ ላክ":"✉️ Enviar","🚫 አግድ":"🚫 Bloquear","እገዳውን አንሳ":"Desbloquear","⚠️ ሪፖርት":"⚠️ Denunciar","ከወንበር ውረድ":"Dejar asiento","ዝጋ":"Cerrar","መገለጫ አልተገኘም":"Perfil no encontrado","እንግዳ":"Invitado","ሰላም":"Hola","ገና ክፍል የለም። የመጀመሪያውን ይፍጠሩ።":"Aún no hay salas. Crea la primera.","የድምፅ ፕሮግራሙ አልተጫነም። ኢንተርኔትዎን አይተው ገጹን ያድሱ።":"No se cargó la voz. Revisa internet y recarga.","ድምፅ በማገናኘት ላይ...":"Conectando voz...","በክፍሉ ያሉ፦":"En la sala:","ድምፅ መስማት አልተቻለም፦":"No se pudo reproducir el audio:","ግንኙነቱን ማደስ አልተቻለም፦":"No se pudo renovar la conexión:","ተገናኝቷል። ለመናገር ማይክ ይክፈቱ።":"Conectado. Abre el micro para hablar.","ድምፅ አልተገናኘም፦":"Voz no conectada:","ማይክ ተዘግቷል።":"Micro cerrado.","ማይክ ተከፍቷል። ይናገሩ።":"Micro abierto. Habla.","ማይክ አልሠራም፦":"Falló el micro:","አልተሳካም፦":"Error:","ክፍሉ ተፈጥሯል።":"Sala creada.","ስምህን ጻፍና ዕድሜህን አረጋግጥ።":"Escribe tu nombre y confirma tu edad.","እባክህ ጠብቅ...":"Espera...","ኢሜይልህን ከፍተህ ማረጋገጫውን ንካ፤ ከዚያ \"ግባ\"ን ተጫን።":"Abre tu correo, confirma y pulsa \"Entrar\".","ወንበሮቹ አልተጫኑም፦":"No se cargaron los asientos:","ይህ ወንበር ተይዟል።":"Este asiento está ocupado.","ከወንበሩ ወርደዋል።":"Dejaste el asiento.","ስጦታው ተልኳል 🎁":"Regalo enviado 🎁","ታግዷል። መልዕክት ሊልክልዎ አይችልም።":"Bloqueado. No puede escribirte.","እገዳው ተነስቷል።":"Desbloqueado.","ምክንያቱን ይጻፉ፦":"Escribe el motivo:","ሪፖርቱ ተልኳል።":"Denuncia enviada.","መልዕክት የለም።":"No hay mensajes.","እኔ፦":"Yo:","VIP በ4,000 coin ይግዙ?":"¿Comprar VIP por 4.000 monedas?","የስም ቀለሙን ይውሰዱ?":"¿Usar este color?","ተሳክቷል ✅":"Listo ✅","ገብቷል":"ha entrado","ጥያቄዎ ተልኳል። ከተረጋገጠ በኋላ coin ይገባል።":"Solicitud enviada. Las monedas llegan tras verificarla.","ይህ Transaction ቁጥር ቀድሞ ተልኳል።":"Este número de transacción ya fue enviado.","የተሳሳተ መጠን":"Cantidad incorrecta","ሰውየው ወንበር ላይ የለም":"Esa persona no está en un asiento","በቂ coin የለዎትም":"No tienes suficientes monedas","የተሳሳተ ምርጫ":"Opción incorrecta","የተሳሳተ ጥያቄ":"Solicitud no válida","ወንበር # ላይ ተቀምጠዋል።":"Estás en el asiento #."},"fr":{"ስም (ለምዝገባ)":"Nom (inscription)","ኢሜይል":"E-mail","የይለፍ ቃል (ቢያንስ 8)":"Mot de passe (8 minimum)","ዕድሜዬ 18 ወይም ከዚያ በላይ ነው":"J’ai 18 ans ou plus","ተመዝገብ":"S’inscrire","ግባ":"Se connecter","ነፃ point፦":"Points gratuits :","ዛሬ፦":"Aujourd’hui :","የgift point፦":"Points cadeaux :","Coin፦":"Pièces :","📩 መልዕክቶች":"📩 Messages","🛒 ሱቅ (ለ30 ቀን)":"🛒 Boutique (30 jours)","የስም ቀለም":"Couleur du nom","ወርቃማ":"Or","ሮዝ":"Rose","አረንጓዴ":"Vert","ቀይ":"Rouge","የስም ቀለም፦ 500 coin (ለVIP ነፃ)":"Couleur du nom : 500 pièces (gratuit en VIP)","👑 VIP፦ 4,000 coin":"👑 VIP : 4 000 pièces","💰 Coin ግዛ":"💰 Acheter des pièces","ጥቅል":"Pack","1,000 coin፦ 15 ብር":"1 000 pièces : 15 birr","10,000 coin፦ 150 ብር":"10 000 pièces : 150 birr","100,000 coin፦ 1500 ብር":"100 000 pièces : 1500 birr","የክፍያ Transaction ቁጥር":"Numéro de transaction","ጥያቄ ላክ":"Envoyer la demande","ውጣ":"Déconnexion","ክፍሎች":"Salons","የክፍል ስም":"Nom du salon","ክፍል ፍጠር":"Créer un salon","ዝርዝሩን አድስ":"Actualiser la liste","የወንበር ብዛት":"Nombre de sièges","ማይክ ክፈት":"Ouvrir le micro","ማይክ ዝጋ":"Couper le micro","ተመለስ":"Retour","ተከተል":"Suivre","✓ እየተከተሉ ነው":"✓ Abonné","የCoin ብዛት":"Nombre de pièces","🎁 ስጦታ ላክ":"🎁 Offrir un cadeau","መልዕክት ይጻፉ":"Écrire un message","✉️ ላክ":"✉️ Envoyer","🚫 አግድ":"🚫 Bloquer","እገዳውን አንሳ":"Débloquer","⚠️ ሪፖርት":"⚠️ Signaler","ከወንበር ውረድ":"Quitter le siège","ዝጋ":"Fermer","መገለጫ አልተገኘም":"Profil introuvable","እንግዳ":"Invité","ሰላም":"Bonjour","ገና ክፍል የለም። የመጀመሪያውን ይፍጠሩ።":"Aucun salon. Créez le premier.","የድምፅ ፕሮግራሙ አልተጫነም። ኢንተርኔትዎን አይተው ገጹን ያድሱ።":"La voix n’a pas chargé. Vérifiez internet et actualisez.","ድምፅ በማገናኘት ላይ...":"Connexion audio...","በክፍሉ ያሉ፦":"Dans le salon :","ድምፅ መስማት አልተቻለም፦":"Lecture audio impossible :","ግንኙነቱን ማደስ አልተቻለም፦":"Reconnexion impossible :","ተገናኝቷል። ለመናገር ማይክ ይክፈቱ።":"Connecté. Ouvrez le micro pour parler.","ድምፅ አልተገናኘም፦":"Audio non connecté :","ማይክ ተዘግቷል።":"Micro coupé.","ማይክ ተከፍቷል። ይናገሩ።":"Micro ouvert. Parlez.","ማይክ አልሠራም፦":"Échec du micro :","አልተሳካም፦":"Échec :","ክፍሉ ተፈጥሯል።":"Salon créé.","ስምህን ጻፍና ዕድሜህን አረጋግጥ።":"Saisissez votre nom et confirmez votre âge.","እባክህ ጠብቅ...":"Veuillez patienter...","ኢሜይልህን ከፍተህ ማረጋገጫውን ንካ፤ ከዚያ \"ግባ\"ን ተጫን።":"Ouvrez votre e-mail, confirmez puis « Se connecter ».","ወንበሮቹ አልተጫኑም፦":"Sièges non chargés :","ይህ ወንበር ተይዟል።":"Ce siège est pris.","ከወንበሩ ወርደዋል።":"Vous avez quitté le siège.","ስጦታው ተልኳል 🎁":"Cadeau envoyé 🎁","ታግዷል። መልዕክት ሊልክልዎ አይችልም።":"Bloqué. Cette personne ne peut plus vous écrire.","እገዳው ተነስቷል።":"Débloqué.","ምክንያቱን ይጻፉ፦":"Écrivez le motif :","ሪፖርቱ ተልኳል።":"Signalement envoyé.","መልዕክት የለም።":"Aucun message.","እኔ፦":"Moi :","VIP በ4,000 coin ይግዙ?":"Acheter le VIP pour 4 000 pièces ?","የስም ቀለሙን ይውሰዱ?":"Prendre cette couleur ?","ተሳክቷል ✅":"Terminé ✅","ገብቷል":"est arrivé","ጥያቄዎ ተልኳል። ከተረጋገጠ በኋላ coin ይገባል።":"Demande envoyée. Les pièces arrivent après vérification.","ይህ Transaction ቁጥር ቀድሞ ተልኳል።":"Ce numéro a déjà été envoyé.","የተሳሳተ መጠን":"Montant incorrect","ሰውየው ወንበር ላይ የለም":"Cette personne n’est pas assise","በቂ coin የለዎትም":"Pas assez de pièces","የተሳሳተ ምርጫ":"Choix incorrect","የተሳሳተ ጥያቄ":"Demande non valide","ወንበር # ላይ ተቀምጠዋል።":"Vous êtes au siège #."},"pt":{"ስም (ለምዝገባ)":"Nome (cadastro)","ኢሜይል":"E-mail","የይለፍ ቃል (ቢያንስ 8)":"Senha (mínimo 8)","ዕድሜዬ 18 ወይም ከዚያ በላይ ነው":"Tenho 18 anos ou mais","ተመዝገብ":"Cadastrar","ግባ":"Entrar","ነፃ point፦":"Pontos grátis:","ዛሬ፦":"Hoje:","የgift point፦":"Pontos de presente:","Coin፦":"Moedas:","📩 መልዕክቶች":"📩 Mensagens","🛒 ሱቅ (ለ30 ቀን)":"🛒 Loja (30 dias)","የስም ቀለም":"Cor do nome","ወርቃማ":"Dourado","ሮዝ":"Rosa","አረንጓዴ":"Verde","ቀይ":"Vermelho","የስም ቀለም፦ 500 coin (ለVIP ነፃ)":"Cor do nome: 500 moedas (grátis com VIP)","👑 VIP፦ 4,000 coin":"👑 VIP: 4.000 moedas","💰 Coin ግዛ":"💰 Comprar moedas","ጥቅል":"Pacote","1,000 coin፦ 15 ብር":"1.000 moedas: 15 birr","10,000 coin፦ 150 ብር":"10.000 moedas: 150 birr","100,000 coin፦ 1500 ብር":"100.000 moedas: 1500 birr","የክፍያ Transaction ቁጥር":"Número da transação","ጥያቄ ላክ":"Enviar pedido","ውጣ":"Sair","ክፍሎች":"Salas","የክፍል ስም":"Nome da sala","ክፍል ፍጠር":"Criar sala","ዝርዝሩን አድስ":"Atualizar lista","የወንበር ብዛት":"Número de assentos","ማይክ ክፈት":"Abrir microfone","ማይክ ዝጋ":"Fechar microfone","ተመለስ":"Voltar","ተከተል":"Seguir","✓ እየተከተሉ ነው":"✓ Seguindo","የCoin ብዛት":"Quantidade de moedas","🎁 ስጦታ ላክ":"🎁 Enviar presente","መልዕክት ይጻፉ":"Escreva uma mensagem","✉️ ላክ":"✉️ Enviar","🚫 አግድ":"🚫 Bloquear","እገዳውን አንሳ":"Desbloquear","⚠️ ሪፖርት":"⚠️ Denunciar","ከወንበር ውረድ":"Sair do assento","ዝጋ":"Fechar","መገለጫ አልተገኘም":"Perfil não encontrado","እንግዳ":"Convidado","ሰላም":"Olá","ገና ክፍል የለም። የመጀመሪያውን ይፍጠሩ።":"Ainda não há salas. Crie a primeira.","የድምፅ ፕሮግራሙ አልተጫነም። ኢንተርኔትዎን አይተው ገጹን ያድሱ።":"A voz não carregou. Verifique a internet e atualize.","ድምፅ በማገናኘት ላይ...":"Conectando voz...","በክፍሉ ያሉ፦":"Na sala:","ድምፅ መስማት አልተቻለም፦":"Não foi possível tocar o áudio:","ግንኙነቱን ማደስ አልተቻለም፦":"Não foi possível renovar a conexão:","ተገናኝቷል። ለመናገር ማይክ ይክፈቱ።":"Conectado. Abra o microfone para falar.","ድምፅ አልተገናኘም፦":"Voz não conectada:","ማይክ ተዘግቷል።":"Microfone fechado.","ማይክ ተከፍቷል። ይናገሩ።":"Microfone aberto. Fale.","ማይክ አልሠራም፦":"Falha no microfone:","አልተሳካም፦":"Falhou:","ክፍሉ ተፈጥሯል።":"Sala criada.","ስምህን ጻፍና ዕድሜህን አረጋግጥ።":"Digite seu nome e confirme sua idade.","እባክህ ጠብቅ...":"Aguarde...","ኢሜይልህን ከፍተህ ማረጋገጫውን ንካ፤ ከዚያ \"ግባ\"ን ተጫን።":"Abra seu e-mail, confirme e toque em \"Entrar\".","ወንበሮቹ አልተጫኑም፦":"Assentos não carregados:","ይህ ወንበር ተይዟል።":"Este assento está ocupado.","ከወንበሩ ወርደዋል።":"Você saiu do assento.","ስጦታው ተልኳል 🎁":"Presente enviado 🎁","ታግዷል። መልዕክት ሊልክልዎ አይችልም።":"Bloqueado. Essa pessoa não pode lhe escrever.","እገዳው ተነስቷል።":"Desbloqueado.","ምክንያቱን ይጻፉ፦":"Escreva o motivo:","ሪፖርቱ ተልኳል።":"Denúncia enviada.","መልዕክት የለም።":"Sem mensagens.","እኔ፦":"Eu:","VIP በ4,000 coin ይግዙ?":"Comprar VIP por 4.000 moedas?","የስም ቀለሙን ይውሰዱ?":"Usar esta cor?","ተሳክቷል ✅":"Pronto ✅","ገብቷል":"entrou","ጥያቄዎ ተልኳል። ከተረጋገጠ በኋላ coin ይገባል።":"Pedido enviado. As moedas chegam após a verificação.","ይህ Transaction ቁጥር ቀድሞ ተልኳል።":"Este número já foi enviado.","የተሳሳተ መጠን":"Valor incorreto","ሰውየው ወንበር ላይ የለም":"Essa pessoa não está num assento","በቂ coin የለዎትም":"Moedas insuficientes","የተሳሳተ ምርጫ":"Escolha incorreta","የተሳሳተ ጥያቄ":"Pedido inválido","ወንበር # ላይ ተቀምጠዋል።":"Você está no assento #."},"om":{"ስም (ለምዝገባ)":"Maqaa (galmeef)","ኢሜይል":"Imeelii","የይለፍ ቃል (ቢያንስ 8)":"Jecha icciitii (yoo xiqqaate 8)","ዕድሜዬ 18 ወይም ከዚያ በላይ ነው":"Umuriin koo 18 fi isaa ol","ተመዝገብ":"Galmaa'i","ግባ":"Seeni","ነፃ point፦":"Qabxii bilisaa:","ዛሬ፦":"Har'a:","የgift point፦":"Qabxii kennaa:","Coin፦":"Saantima:","📩 መልዕክቶች":"📩 Ergaawwan","🛒 ሱቅ (ለ30 ቀን)":"🛒 Suuqii (guyyaa 30)","የስም ቀለም":"Halluu maqaa","ወርቃማ":"Warqee","ሮዝ":"Diimaa adii","አረንጓዴ":"Magariisa","ቀይ":"Diimaa","የስም ቀለም፦ 500 coin (ለVIP ነፃ)":"Halluu maqaa: saantima 500 (VIPf bilisa)","👑 VIP፦ 4,000 coin":"👑 VIP: saantima 4,000","💰 Coin ግዛ":"💰 Saantima bituu","ጥቅል":"Paakeejii","1,000 coin፦ 15 ብር":"Saantima 1,000: birrii 15","10,000 coin፦ 150 ብር":"Saantima 10,000: birrii 150","100,000 coin፦ 1500 ብር":"Saantima 100,000: birrii 1500","የክፍያ Transaction ቁጥር":"Lakkoofsa kaffaltii","ጥያቄ ላክ":"Gaaffii ergi","ውጣ":"Ba'i","ክፍሎች":"Kutaalee","የክፍል ስም":"Maqaa kutaa","ክፍል ፍጠር":"Kutaa uumi","ዝርዝሩን አድስ":"Tarree haaromsi","የወንበር ብዛት":"Baay'ina teessoo","ማይክ ክፈት":"Maayikii bani","ማይክ ዝጋ":"Maayikii cufi","ተመለስ":"Deebi'i","ተከተል":"Hordofi","✓ እየተከተሉ ነው":"✓ Hordofaa jirta","የCoin ብዛት":"Baay'ina saantimaa","🎁 ስጦታ ላክ":"🎁 Kennaa ergi","መልዕክት ይጻፉ":"Ergaa barreessi","✉️ ላክ":"✉️ Ergi","🚫 አግድ":"🚫 Ugguri","እገዳውን አንሳ":"Uggura kaasi","⚠️ ሪፖርት":"⚠️ Gabaasi","ከወንበር ውረድ":"Teessoo gadhiisi","ዝጋ":"Cufi","መገለጫ አልተገኘም":"Piroofaayiliin hin argamne","እንግዳ":"Keessummaa","ሰላም":"Akkam","ገና ክፍል የለም። የመጀመሪያውን ይፍጠሩ።":"Kutaan hin jiru. Isa jalqabaa uumi.","የድምፅ ፕሮግራሙ አልተጫነም። ኢንተርኔትዎን አይተው ገጹን ያድሱ።":"Sagaleen hin fe'amne. Interneetii ilaaliitii haaromsi.","ድምፅ በማገናኘት ላይ...":"Sagalee wal qunnamsiisaa jira...","በክፍሉ ያሉ፦":"Kutaa keessa jiran:","ድምፅ መስማት አልተቻለም፦":"Sagalee dhageessisuun hin danda'amne:","ግንኙነቱን ማደስ አልተቻለም፦":"Qunnamtii haaromsuun hin danda'amne:","ተገናኝቷል። ለመናገር ማይክ ይክፈቱ።":"Wal qunnamteetta. Dubbachuuf maayikii bani.","ድምፅ አልተገናኘም፦":"Sagaleen hin qunnamne:","ማይክ ተዘግቷል።":"Maayikiin cufameera.","ማይክ ተከፍቷል። ይናገሩ።":"Maayikiin baname. Dubbadhu.","ማይክ አልሠራም፦":"Maayikiin hin hojjenne:","አልተሳካም፦":"Hin milkoofne:","ክፍሉ ተፈጥሯል።":"Kutaan uumameera.","ስምህን ጻፍና ዕድሜህን አረጋግጥ።":"Maqaa kee barreessiitii umurii kee mirkaneessi.","እባክህ ጠብቅ...":"Maaloo eegi...","ኢሜይልህን ከፍተህ ማረጋገጫውን ንካ፤ ከዚያ \"ግባ\"ን ተጫን።":"Imeelii kee banii mirkaneessi, sana booda \"Seeni\" tuqi.","ወንበሮቹ አልተጫኑም፦":"Teessoon hin fe'amne:","ይህ ወንበር ተይዟል።":"Teessoon kun qabameera.","ከወንበሩ ወርደዋል።":"Teessoo gadhiifteetta.","ስጦታው ተልኳል 🎁":"Kennaan ergameera 🎁","ታግዷል። መልዕክት ሊልክልዎ አይችልም።":"Uggurameera. Ergaa siif erguu hin danda'u.","እገዳው ተነስቷል።":"Uggurri ka'eera.","ምክንያቱን ይጻፉ፦":"Sababa barreessi:","ሪፖርቱ ተልኳል።":"Gabaasni ergameera.","መልዕክት የለም።":"Ergaan hin jiru.","እኔ፦":"Ana:","VIP በ4,000 coin ይግዙ?":"VIP saantima 4,000n ni bittaa?","የስም ቀለሙን ይውሰዱ?":"Halluu kana ni fudhattaa?","ተሳክቷል ✅":"Milkaa'eera ✅","ገብቷል":"seeneera","ጥያቄዎ ተልኳል። ከተረጋገጠ በኋላ coin ይገባል።":"Gaaffiin ergameera. Erga mirkanaa'ee saantimni ni gala.","ይህ Transaction ቁጥር ቀድሞ ተልኳል።":"Lakkoofsi kun duraan ergameera.","የተሳሳተ መጠን":"Baay'ina dogoggoraa","ሰውየው ወንበር ላይ የለም":"Namni sun teessoo irra hin jiru","በቂ coin የለዎትም":"Saantima ga'aa hin qabdu","የተሳሳተ ምርጫ":"Filannoo dogoggoraa","የተሳሳተ ጥያቄ":"Gaaffii dogoggoraa","ወንበር # ላይ ተቀምጠዋል።":"Teessoo # irra teesseetta."},"ar":{"ስም (ለምዝገባ)":"الاسم (للتسجيل)","ኢሜይል":"البريد الإلكتروني","የይለፍ ቃል (ቢያንስ 8)":"كلمة المرور (8 على الأقل)","ዕድሜዬ 18 ወይም ከዚያ በላይ ነው":"عمري 18 سنة أو أكثر","ተመዝገብ":"إنشاء حساب","ግባ":"دخول","ነፃ point፦":"النقاط المجانية:","ዛሬ፦":"اليوم:","የgift point፦":"نقاط الهدايا:","Coin፦":"العملات:","📩 መልዕክቶች":"📩 الرسائل","🛒 ሱቅ (ለ30 ቀን)":"🛒 المتجر (30 يومًا)","የስም ቀለም":"لون الاسم","ወርቃማ":"ذهبي","ሮዝ":"وردي","አረንጓዴ":"أخضر","ቀይ":"أحمر","የስም ቀለም፦ 500 coin (ለVIP ነፃ)":"لون الاسم: 500 عملة (مجانًا لـ VIP)","👑 VIP፦ 4,000 coin":"👑 VIP: ‏4,000 عملة","💰 Coin ግዛ":"💰 شراء العملات","ጥቅል":"الباقة","1,000 coin፦ 15 ብር":"1,000 عملة: 15 بر","10,000 coin፦ 150 ብር":"10,000 عملة: 150 بر","100,000 coin፦ 1500 ብር":"100,000 عملة: 1500 بر","የክፍያ Transaction ቁጥር":"رقم عملية الدفع","ጥያቄ ላክ":"إرسال الطلب","ውጣ":"خروج","ክፍሎች":"الغرف","የክፍል ስም":"اسم الغرفة","ክፍል ፍጠር":"إنشاء غرفة","ዝርዝሩን አድስ":"تحديث القائمة","የወንበር ብዛት":"عدد المقاعد","ማይክ ክፈት":"فتح المايك","ማይክ ዝጋ":"إغلاق المايك","ተመለስ":"رجوع","ተከተል":"متابعة","✓ እየተከተሉ ነው":"✓ تتابعه","የCoin ብዛት":"عدد العملات","🎁 ስጦታ ላክ":"🎁 إرسال هدية","መልዕክት ይጻፉ":"اكتب رسالة","✉️ ላክ":"✉️ إرسال","🚫 አግድ":"🚫 حظر","እገዳውን አንሳ":"إلغاء الحظر","⚠️ ሪፖርት":"⚠️ إبلاغ","ከወንበር ውረድ":"مغادرة المقعد","ዝጋ":"إغلاق","መገለጫ አልተገኘም":"الملف غير موجود","እንግዳ":"ضيف","ሰላም":"مرحبًا","ገና ክፍል የለም። የመጀመሪያውን ይፍጠሩ።":"لا توجد غرف بعد. أنشئ الأولى.","የድምፅ ፕሮግራሙ አልተጫነም። ኢንተርኔትዎን አይተው ገጹን ያድሱ።":"لم يتم تحميل الصوت. تحقق من الإنترنت وحدّث.","ድምፅ በማገናኘት ላይ...":"جارٍ توصيل الصوت...","በክፍሉ ያሉ፦":"في الغرفة:","ድምፅ መስማት አልተቻለም፦":"تعذر تشغيل الصوت:","ግንኙነቱን ማደስ አልተቻለም፦":"تعذر تجديد الاتصال:","ተገናኝቷል። ለመናገር ማይክ ይክፈቱ።":"تم الاتصال. افتح المايك للتحدث.","ድምፅ አልተገናኘም፦":"الصوت غير متصل:","ማይክ ተዘግቷል።":"المايك مغلق.","ማይክ ተከፍቷል። ይናገሩ።":"المايك مفتوح. تحدث.","ማይክ አልሠራም፦":"تعذر تشغيل المايك:","አልተሳካም፦":"فشل:","ክፍሉ ተፈጥሯል።":"تم إنشاء الغرفة.","ስምህን ጻፍና ዕድሜህን አረጋግጥ።":"اكتب اسمك وأكد عمرك.","እባክህ ጠብቅ...":"يرجى الانتظار...","ኢሜይልህን ከፍተህ ማረጋገጫውን ንካ፤ ከዚያ \"ግባ\"ን ተጫን።":"افتح بريدك وأكد ثم اضغط \"دخول\".","ወንበሮቹ አልተጫኑም፦":"لم يتم تحميل المقاعد:","ይህ ወንበር ተይዟል።":"هذا المقعد مشغول.","ከወንበሩ ወርደዋል።":"غادرت المقعد.","ስጦታው ተልኳል 🎁":"تم إرسال الهدية 🎁","ታግዷል። መልዕክት ሊልክልዎ አይችልም።":"تم الحظر. لا يمكنه مراسلتك.","እገዳው ተነስቷል።":"تم إلغاء الحظر.","ምክንያቱን ይጻፉ፦":"اكتب السبب:","ሪፖርቱ ተልኳል።":"تم إرسال البلاغ.","መልዕክት የለም።":"لا توجد رسائل.","እኔ፦":"أنا:","VIP በ4,000 coin ይግዙ?":"شراء VIP مقابل 4,000 عملة؟","የስም ቀለሙን ይውሰዱ?":"استخدام هذا اللون؟","ተሳክቷል ✅":"تم ✅","ገብቷል":"دخل","ጥያቄዎ ተልኳል። ከተረጋገጠ በኋላ coin ይገባል።":"تم إرسال الطلب. تصل العملات بعد التحقق.","ይህ Transaction ቁጥር ቀድሞ ተልኳል።":"تم إرسال هذا الرقم من قبل.","የተሳሳተ መጠን":"مبلغ خاطئ","ሰውየው ወንበር ላይ የለም":"هذا الشخص ليس على مقعد","በቂ coin የለዎትም":"عملاتك لا تكفي","የተሳሳተ ምርጫ":"اختيار خاطئ","የተሳሳተ ጥያቄ":"طلب غير صالح","ወንበር # ላይ ተቀምጠዋል።":"أنت على المقعد #."}};
+const DICT=T.en,REV={};
+for(const d of Object.values(T))for(const [a,v] of Object.entries(d))REV[v]=a;
+const word=k=>lang==='am'?k:(T[lang]||DICT)[k];
+function tr(t){
+  t=String(t);
+  if(lang==='am')return t;
+  const end=t.endsWith(' ')?' ':'';
+  if(DICT[t.trim()])return word(t.trim())+end;
+  const seat=t.match(/^ወንበር (\d+) ላይ ተቀምጠዋል።$/);
+  if(seat)return word('ወንበር # ላይ ተቀምጠዋል።').replace('#',seat[1]);
+  const k=Object.keys(DICT).find(k=>k.endsWith('፦')&&t.startsWith(k+' '));
+  return k?word(k)+' '+tr(t.slice(k.length+1)):t;
+}
+const say=t=>{$('msg').textContent=$('cmsg').textContent=tr(t)};
+function applyLang(){
+  const skip='#list,#seats,#senders,#chat,#cname,#roomname,#hello,#payinfo,#banner,#lang,script,style';
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  for(let n=w.nextNode();n;n=w.nextNode()){
+    const k=n.nodeValue.trim(),am=n._am||(DICT[k]?k:REV[k]);
+    if(am&&!n.parentElement.closest(skip)){n._am=am;n.nodeValue=n.nodeValue.replace(k,word(am))}
+  }
+  document.querySelectorAll('[placeholder],[aria-label]').forEach(el=>['placeholder','aria-label'].forEach(a=>{
+    const v=el.getAttribute(a),am=DICT[v]?v:REV[v];if(am)el.setAttribute(a,word(am));
+  }));
+  if(userName)$('hello').textContent=tr('ሰላም ')+userName;
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+}
 let token='',userId='',userName='';
 let client=null,mic=null;
 let roomId=null,seats=[],timer=null,busy=false;
@@ -132,8 +162,8 @@ async function show(t){
   userId=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub;
   const [p]=await api('/rest/v1/profiles?select=name,free_points,gift_points,coins');
   if(!p)throw new Error('መገለጫ አልተገኘም');
-  userName=p.name||'እንግዳ';
-  $('hello').textContent='ሰላም '+(p.name||'');
+  userName=p.name||tr('እንግዳ');
+  $('hello').textContent=tr('ሰላም ')+userName;
   $('free').textContent=p.free_points;$('gift').textContent=p.gift_points;$('coins').textContent=p.coins;
   $('auth').hidden=true;$('me').hidden=false;say('');
   api('/rest/v1/pay_info?select=info').then(d=>$('payinfo').textContent=d[0]?d[0].info:'').catch(()=>{});
@@ -147,7 +177,7 @@ async function loadRooms(){
     b.onclick=()=>openRoom(r);
     return b;
   }));
-  if(!rooms.length)$('list').textContent='ገና ክፍል የለም። የመጀመሪያውን ይፍጠሩ።';
+  if(!rooms.length)$('list').textContent=tr('ገና ክፍል የለም። የመጀመሪያውን ይፍጠሩ።');
 }
 let perks=[],seen=null;
 const perk=id=>perks.find(p=>p.user_id===id)||{};
@@ -157,7 +187,7 @@ function banner(t){
   setTimeout(()=>$('banner').hidden=true,3000);
 }
 async function buy(item){
-  if(!confirm(item==='vip'?'VIP በ4,000 coin ይግዙ?':'የስም ቀለሙን ይውሰዱ?'))return;
+  if(!confirm(tr(item==='vip'?'VIP በ4,000 coin ይግዙ?':'የስም ቀለሙን ይውሰዱ?')))return;
   $('bvip').disabled=$('bcolor').disabled=true;
   try{
     const d=await api('/rest/v1/rpc/buy',{p_item:item,p_color:$('color').value});
@@ -192,7 +222,7 @@ async function loadSeats(){
   if(roomId!==id)return;
   seats=data;perks=pk;drawSeats();
   if(seen)data.filter(x=>!seen.includes(x.user_id)&&active(perk(x.user_id).vip_until))
-    .forEach(x=>banner('👑 '+x.name+' ገብቷል ✨'));
+    .forEach(x=>banner('👑 '+x.name+' '+tr('ገብቷል')+' ✨'));
   seen=ids;
 }
 const mySeatPath=id=>'/rest/v1/seats?room_id=eq.'+encodeURIComponent(id)+'&user_id=eq.'+userId;
@@ -212,9 +242,9 @@ async function tapSeat(no){
 }
 let card=null,following=false,blocked=false;
 const blockPath=id=>'/rest/v1/blocks?blocker=eq.'+userId+'&blocked=eq.'+id;
-function showBlock(){$('block').textContent=blocked?'እገዳውን አንሳ':'🚫 አግድ'}
+function showBlock(){$('block').textContent=tr(blocked?'እገዳውን አንሳ':'🚫 አግድ')}
 const fail=e=>say('አልተሳካም፦ '+e.message);
-function showFollow(){$('follow').textContent=following?'✓ እየተከተሉ ነው':'ተከተል'}
+function showFollow(){$('follow').textContent=tr(following?'✓ እየተከተሉ ነው':'ተከተል')}
 const followPath=id=>'/rest/v1/follows?follower=eq.'+userId+'&followed=eq.'+id;
 async function openCard(id,name){
   card=id;following=false;
@@ -244,7 +274,7 @@ async function loadChat(){
   if(card!==id)return;
   $('chat').replaceChildren(...d.reverse().map(m=>{
     const el=document.createElement('p');
-    el.textContent=(m.from_id===userId?'እኔ፦ ':'✉️ ')+m.body;
+    el.textContent=(m.from_id===userId?tr('እኔ፦ '):'✉️ ')+m.body;
     return el;
   }));
 }
@@ -259,7 +289,7 @@ $('block').onclick=async()=>{
   }catch(e){fail(e)}
 };
 $('report').onclick=async()=>{
-  const id=card,reason=(prompt('ምክንያቱን ይጻፉ፦')||'').trim().slice(0,500);
+  const id=card,reason=(prompt(tr('ምክንያቱን ይጻፉ፦'))||'').trim().slice(0,500);
   if(!reason)return;
   try{await api('/rest/v1/reports',{reported:id,reason});say('ሪፖርቱ ተልኳል።')}
   catch(e){fail(e)}
@@ -303,7 +333,7 @@ $('inbox').onclick=async()=>{
       b.onclick=()=>openCard(id,name);
       return b;
     }));
-    if(!list.length)$('senders').textContent='መልዕክት የለም።';
+    if(!list.length)$('senders').textContent=tr('መልዕክት የለም።');
   }catch(e){fail(e)}
 };
 async function leaveSeat(){
@@ -332,7 +362,7 @@ async function joinVoice(channel){
   say('ድምፅ በማገናኘት ላይ...');
   const c=AgoraRTC.createClient({mode:'rtc',codec:'vp8'});
   client=c;
-  const count=()=>{if(client===c)$('count').textContent='በክፍሉ ያሉ፦ '+(c.remoteUsers.length+1)};
+  const count=()=>{if(client===c)$('count').textContent=tr('በክፍሉ ያሉ፦ ')+(c.remoteUsers.length+1)};
   c.on('user-joined',count);
   c.on('user-left',count);
   c.on('user-published',async(user,type)=>{
@@ -359,13 +389,13 @@ async function toggleMic(){
   try{
     if(mic){
       await c.unpublish(mic);mic.close();mic=null;
-      $('mic').textContent='ማይክ ክፈት';say('ማይክ ተዘግቷል።');
+      $('mic').textContent=tr('ማይክ ክፈት');say('ማይክ ተዘግቷል።');
     }else{
       const t=await AgoraRTC.createMicrophoneAudioTrack();
       if(client!==c)return t.close();
       try{await c.publish(t)}catch(e){t.close();throw e}
       mic=t;
-      $('mic').textContent='ማይክ ዝጋ';say('ማይክ ተከፍቷል። ይናገሩ።');
+      $('mic').textContent=tr('ማይክ ዝጋ');say('ማይክ ተከፍቷል። ይናገሩ።');
     }
   }catch(e){say('ማይክ አልሠራም፦ '+e.message)}
   if(client===c)$('mic').disabled=false;
@@ -374,12 +404,14 @@ async function leaveVoice(){
   const c=client;
   client=null;
   if(mic){mic.close();mic=null}
-  $('mic').disabled=true;$('mic').textContent='ማይክ ክፈት';$('count').textContent='';
+  $('mic').disabled=true;$('mic').textContent=tr('ማይክ ክፈት');$('count').textContent='';
   if(c)await c.leave().catch(()=>{});
 }
 try{$('size').value=localStorage.getItem('seatCount')||'8'}catch(e){}
 $('size').onchange=()=>{try{localStorage.setItem('seatCount',$('size').value)}catch(e){}drawSeats()};
 addEventListener('pagehide',()=>{if(roomId!==null)fetch(URL_+mySeatPath(roomId),{method:'DELETE',headers:headers(),keepalive:true})});
+$('lang').value=lang;applyLang();
+$('lang').onchange=()=>{lang=$('lang').value;try{localStorage.setItem('lang',lang)}catch(e){}say('');applyLang()};
 $('mic').onclick=toggleMic;
 $('back').onclick=async()=>{closeCard();await leaveSeat();await leaveVoice();say('');$('room').hidden=true;$('rooms').hidden=false};
 $('reload').onclick=()=>loadRooms().catch(e=>say('አልተሳካም፦ '+e.message));
