@@ -13,14 +13,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Eth
 main{max-width:420px;margin:auto;padding:20px}
 h1{text-align:center}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-input[type=text],input[type=email],input[type=password],button{width:100%;font:inherit;padding:11px;margin-top:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=text],input[type=email],input[type=password],select,button{width:100%;font:inherit;padding:11px;margin-top:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 button{background:var(--main);color:#fff;border:0}
 button:disabled{opacity:.5}
 label{display:block;margin-top:10px}
 #list button{background:var(--bg);color:var(--ink);border:1px solid var(--line);text-align:left}
-#seats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
-.seat{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center}
-.seat:first-child{border:3px solid var(--gold);color:var(--gold);font-weight:700}
+#seats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
+#seats .seat{aspect-ratio:1;min-width:0;margin:0;padding:2px;border-radius:50%;border:2px dashed var(--line);background:var(--bg);color:var(--ink);font-size:12px;line-height:1.2;overflow:hidden;overflow-wrap:anywhere}
+#seats .gold{border-color:var(--gold);color:var(--gold);font-weight:700}
+#seats .taken{border-style:solid;background:var(--card)}
+#seats .mine{background:var(--main);color:#fff}
 #msg{font-weight:700;min-height:1.6em;position:sticky;bottom:0;background:var(--bg)}
 </style>
 </head>
@@ -57,6 +59,9 @@ label{display:block;margin-top:10px}
   <section id="room" hidden>
     <h2 id="roomname"></h2>
     <p id="count"></p>
+    <label>የወንበር ብዛት
+      <select id="size"><option>8</option><option>16</option><option>24</option><option>32</option><option>37</option></select>
+    </label>
     <div id="seats"></div>
     <button id="mic" disabled>ማይክ ክፈት</button>
     <button id="back">ተመለስ</button>
@@ -70,20 +75,26 @@ const URL_='https://wisyswwhusiqjaygqsbu.supabase.co';
 const KEY='sb_publishable_KAwxma57OHa-7ZrD2UVNSA_uuPsz0my';
 const $=i=>document.getElementById(i);
 const say=t=>$('msg').textContent=t;
-let token='';
+let token='',userId='',userName='';
 let client=null,mic=null;
-async function api(path,body){
+let roomId=null,seats=[],timer=null,busy=false;
+function headers(){
   const h={apikey:KEY,'Content-Type':'application/json'};
   if(token)h.Authorization='Bearer '+token;
-  const r=await fetch(URL_+path,{method:body?'POST':'GET',headers:h,body:body&&JSON.stringify(body)});
+  return h;
+}
+async function api(path,body,method){
+  const r=await fetch(URL_+path,{method:method||(body?'POST':'GET'),headers:headers(),body:body&&JSON.stringify(body)});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.msg||d.error_description||d.message||d.error||r.status);
+  if(!r.ok){const err=new Error(d.msg||d.error_description||d.message||d.error||r.status);err.code=d.code;throw err}
   return d;
 }
 async function show(t){
   token=t;
+  userId=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub;
   const [p]=await api('/rest/v1/profiles?select=name,free_points,gift_points,coins');
   if(!p)throw new Error('መገለጫ አልተገኘም');
+  userName=p.name||'እንግዳ';
   $('hello').textContent='ሰላም '+(p.name||'');
   $('free').textContent=p.free_points;$('gift').textContent=p.gift_points;$('coins').textContent=p.coins;
   $('auth').hidden=true;$('me').hidden=false;say('');
@@ -99,14 +110,55 @@ async function loadRooms(){
   }));
   if(!rooms.length)$('list').textContent='ገና ክፍል የለም። የመጀመሪያውን ይፍጠሩ።';
 }
+function drawSeats(){
+  const n=Math.max(Number($('size').value),...seats.map(s=>s.seat_no));
+  $('seats').replaceChildren(...Array.from({length:n},(_,i)=>{
+    const no=i+1,who=seats.find(s=>s.seat_no===no);
+    const b=document.createElement('button');
+    b.className='seat'+(no<=5?' gold':'')+(who?' taken':'')+(who&&who.user_id===userId?' mine':'');
+    b.textContent=who?who.name:no;
+    b.onclick=()=>tapSeat(no);
+    return b;
+  }));
+}
+async function loadSeats(){
+  const id=roomId;
+  if(id===null)return;
+  const data=await api('/rest/v1/seats?select=seat_no,user_id,name&room_id=eq.'+encodeURIComponent(id));
+  if(roomId!==id)return;
+  seats=data;drawSeats();
+}
+const mySeatPath=id=>'/rest/v1/seats?room_id=eq.'+encodeURIComponent(id)+'&user_id=eq.'+userId;
+async function tapSeat(no){
+  if(busy||roomId===null)return;
+  const who=seats.find(s=>s.seat_no===no);
+  if(who&&who.user_id!==userId)return say('ይህ ወንበር ተይዟል።');
+  busy=true;
+  const id=roomId;
+  try{
+    await api(mySeatPath(id),null,'DELETE');
+    if(who)say('ከወንበሩ ተነስተዋል።');
+    else{
+      await api('/rest/v1/seats',{room_id:id,seat_no:no,name:userName});
+      say('ወንበር '+no+' ላይ ተቀምጠዋል።');
+    }
+  }catch(e){say(e.code==='23505'?'ይህ ወንበር ተይዟል።':'አልተሳካም፦ '+e.message)}
+  await loadSeats().catch(()=>{});
+  busy=false;
+}
+async function leaveSeat(){
+  clearInterval(timer);
+  const id=roomId;
+  roomId=null;seats=[];
+  if(id!==null)await api(mySeatPath(id),null,'DELETE').catch(()=>{});
+}
 async function openRoom(room){
   $('roomname').textContent=room.title;
-  $('seats').replaceChildren(...Array.from({length:8},(_,i)=>{
-    const s=document.createElement('div');
-    s.className='seat';s.textContent=i+1;
-    return s;
-  }));
+  roomId=String(room.id);seats=[];drawSeats();
   $('rooms').hidden=true;$('room').hidden=false;
+  clearInterval(timer);
+  timer=setInterval(()=>{if(!busy)loadSeats().catch(()=>{})},3000);
+  loadSeats().catch(e=>say('ወንበሮቹ አልተጫኑም፦ '+e.message));
   await joinVoice(String(room.id));
 }
 async function joinVoice(channel){
@@ -160,8 +212,11 @@ async function leaveVoice(){
   $('mic').disabled=true;$('mic').textContent='ማይክ ክፈት';$('count').textContent='';
   if(c)await c.leave().catch(()=>{});
 }
+try{$('size').value=localStorage.getItem('seatCount')||'8'}catch(e){}
+$('size').onchange=()=>{try{localStorage.setItem('seatCount',$('size').value)}catch(e){}drawSeats()};
+addEventListener('pagehide',()=>{if(roomId!==null)fetch(URL_+mySeatPath(roomId),{method:'DELETE',headers:headers(),keepalive:true})});
 $('mic').onclick=toggleMic;
-$('back').onclick=async()=>{await leaveVoice();say('');$('room').hidden=true;$('rooms').hidden=false};
+$('back').onclick=async()=>{await leaveSeat();await leaveVoice();say('');$('room').hidden=true;$('rooms').hidden=false};
 $('reload').onclick=()=>loadRooms().catch(e=>say('አልተሳካም፦ '+e.message));
 $('newroom').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -192,7 +247,7 @@ $('form').addEventListener('submit',async e=>{
     }
   }catch(err){say('አልተሳካም፦ '+err.message)}
 });
-$('out').onclick=async()=>{await leaveVoice();location.reload()};
+$('out').onclick=async()=>{await leaveSeat();await leaveVoice();location.reload()};
 </script>
 </body>
 </html>
