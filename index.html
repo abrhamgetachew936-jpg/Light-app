@@ -23,6 +23,8 @@ label{display:block;margin-top:10px}
 #seats .gold{border-color:var(--gold);color:var(--gold);font-weight:700}
 #seats .taken{border-style:solid;background:var(--card)}
 #seats .mine{background:var(--main);color:#fff}
+#card{position:fixed;left:0;right:0;bottom:0;max-width:420px;max-height:80vh;overflow:auto;margin:auto;z-index:2;box-shadow:0 0 0 100vmax #0007}
+#chat p{margin:4px 0;overflow-wrap:anywhere}
 #msg{font-weight:700;min-height:1.6em;position:sticky;bottom:0;background:var(--bg)}
 </style>
 </head>
@@ -46,6 +48,8 @@ label{display:block;margin-top:10px}
     <p>ዛሬ፦ <b id="today">-</b> / 10000</p>
     <p>የgift point፦ <b id="gift"></b></p>
     <p>Coin፦ <b id="coins"></b></p>
+    <button id="inbox">📩 መልዕክቶች</button>
+    <div id="senders"></div>
     <button id="out">ውጣ</button>
   </section>
   <section id="rooms">
@@ -64,23 +68,36 @@ label{display:block;margin-top:10px}
       <select id="size"><option>8</option><option>16</option><option>24</option><option>32</option><option>37</option></select>
     </label>
     <div id="seats"></div>
-    <label>ስጦታ ለማን
-      <select id="to"></select>
-    </label>
-    <select id="amount" aria-label="የCoin ብዛት"><option>10</option><option>20</option><option>100</option><option>1000</option><option>10000</option></select>
-    <button id="gbtn">ስጦታ ላክ</button>
     <button id="mic" disabled>ማይክ ክፈት</button>
     <button id="back">ተመለስ</button>
   </section>
 </div>
 <p id="msg" role="status"></p>
+<section id="card" hidden>
+  <h2 id="cname"></h2>
+  <button id="follow">ተከተል</button>
+  <div id="cgift">
+    <select id="amount" aria-label="የCoin ብዛት"><option>10</option><option>20</option><option>100</option><option>1000</option><option>10000</option></select>
+    <button id="gbtn">🎁 ስጦታ ላክ</button>
+  </div>
+  <div id="talk">
+    <div id="chat"></div>
+    <form id="send">
+      <input id="text" type="text" placeholder="መልዕክት ይጻፉ" maxlength="500" required>
+      <button>✉️ ላክ</button>
+    </form>
+  </div>
+  <button id="leave">ከወንበር ውረድ</button>
+  <button id="close">ዝጋ</button>
+  <p id="cmsg" role="status"></p>
+</section>
 </main>
 <script src="https://download.agora.io/sdk/release/AgoraRTC_N.js"></script>
 <script>
 const URL_='https://wisyswwhusiqjaygqsbu.supabase.co';
 const KEY='sb_publishable_KAwxma57OHa-7ZrD2UVNSA_uuPsz0my';
 const $=i=>document.getElementById(i);
-const say=t=>$('msg').textContent=t;
+const say=t=>{$('msg').textContent=t;$('cmsg').textContent=t};
 let token='',userId='',userName='';
 let client=null,mic=null;
 let roomId=null,seats=[],timer=null,busy=false;
@@ -116,28 +133,7 @@ async function loadRooms(){
   }));
   if(!rooms.length)$('list').textContent='ገና ክፍል የለም። የመጀመሪያውን ይፍጠሩ።';
 }
-let toKey='';
-function drawTo(){
-  const key=JSON.stringify(seats.map(x=>[x.user_id,x.name]));
-  if(key===toKey)return;
-  toKey=key;
-  const old=$('to').value;
-  $('to').replaceChildren(...seats.map(x=>new Option(x.name,x.user_id)));
-  if(seats.some(x=>x.user_id===old))$('to').value=old;
-}
-async function sendGift(){
-  const to=$('to').value,amount=Number($('amount').value);
-  if(!to)return say('መጀመሪያ አንድ ሰው ወንበር ላይ መቀመጥ አለበት።');
-  $('gbtn').disabled=true;
-  try{
-    const d=await api('/rest/v1/rpc/send_gift',{p_room:roomId,p_to:to,p_amount:amount});
-    $('coins').textContent=d.coins;$('gift').textContent=d.gift;
-    say('ስጦታው ተልኳል 🎁');
-  }catch(e){say('አልተሳካም፦ '+e.message)}
-  $('gbtn').disabled=false;
-}
 function drawSeats(){
-  drawTo();
   const n=Math.max(Number($('size').value),...seats.map(s=>s.seat_no));
   $('seats').replaceChildren(...Array.from({length:n},(_,i)=>{
     const no=i+1,who=seats.find(s=>s.seat_no===no);
@@ -159,20 +155,92 @@ const mySeatPath=id=>'/rest/v1/seats?room_id=eq.'+encodeURIComponent(id)+'&user_
 async function tapSeat(no){
   if(busy||roomId===null)return;
   const who=seats.find(s=>s.seat_no===no);
-  if(who&&who.user_id!==userId)return say('ይህ ወንበር ተይዟል።');
+  if(who)return openCard(who.user_id,who.name);
   busy=true;
   const id=roomId;
   try{
     await api(mySeatPath(id),null,'DELETE');
-    if(who)say('ከወንበሩ ተነስተዋል።');
-    else{
-      await api('/rest/v1/seats',{room_id:id,seat_no:no,name:userName});
-      say('ወንበር '+no+' ላይ ተቀምጠዋል።');
-    }
+    await api('/rest/v1/seats',{room_id:id,seat_no:no,name:userName});
+    say('ወንበር '+no+' ላይ ተቀምጠዋል።');
   }catch(e){say(e.code==='23505'?'ይህ ወንበር ተይዟል።':'አልተሳካም፦ '+e.message)}
   await loadSeats().catch(()=>{});
   busy=false;
 }
+let card=null,following=false;
+const fail=e=>say('አልተሳካም፦ '+e.message);
+function showFollow(){$('follow').textContent=following?'✓ እየተከተሉ ነው':'ተከተል'}
+const followPath=id=>'/rest/v1/follows?follower=eq.'+userId+'&followed=eq.'+id;
+async function openCard(id,name){
+  card=id;following=false;
+  const self=id===userId;
+  $('cname').textContent=name;$('chat').replaceChildren();$('text').value='';
+  $('follow').hidden=self;$('talk').hidden=self;
+  $('leave').hidden=!(self&&roomId!==null);
+  $('cgift').hidden=roomId===null;
+  showFollow();say('');$('card').hidden=false;
+  if(self)return;
+  try{
+    const f=await api(followPath(id)+'&select=followed');
+    if(card!==id)return;
+    following=f.length>0;showFollow();
+    await loadChat();
+  }catch(e){fail(e)}
+}
+function closeCard(){card=null;$('card').hidden=true}
+async function loadChat(){
+  const id=card;
+  if(!id||id===userId)return;
+  const d=await api('/rest/v1/messages?select=from_id,body&order=id.desc&limit=20&or=(and(from_id.eq.'+userId+',to_id.eq.'+id+'),and(from_id.eq.'+id+',to_id.eq.'+userId+'))');
+  if(card!==id)return;
+  $('chat').replaceChildren(...d.reverse().map(m=>{
+    const el=document.createElement('p');
+    el.textContent=(m.from_id===userId?'እኔ፦ ':'✉️ ')+m.body;
+    return el;
+  }));
+}
+setInterval(()=>loadChat().catch(()=>{}),4000);
+$('close').onclick=closeCard;
+$('follow').onclick=async()=>{
+  const id=card;
+  try{
+    if(following)await api(followPath(id),null,'DELETE');
+    else await api('/rest/v1/follows',{followed:id});
+    if(card===id){following=!following;showFollow()}
+  }catch(e){fail(e)}
+};
+$('send').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const body=$('text').value.trim();
+  if(!body||!card)return;
+  try{await api('/rest/v1/messages',{to_id:card,body});$('text').value='';await loadChat()}
+  catch(err){fail(err)}
+});
+$('gbtn').onclick=async()=>{
+  $('gbtn').disabled=true;
+  try{
+    const d=await api('/rest/v1/rpc/send_gift',{p_room:roomId,p_to:card,p_amount:Number($('amount').value)});
+    $('coins').textContent=d.coins;$('gift').textContent=d.gift;
+    say('ስጦታው ተልኳል 🎁');
+  }catch(e){fail(e)}
+  $('gbtn').disabled=false;
+};
+$('leave').onclick=async()=>{
+  try{await api(mySeatPath(roomId),null,'DELETE');closeCard();say('ከወንበሩ ወርደዋል።');await loadSeats()}
+  catch(e){fail(e)}
+};
+$('inbox').onclick=async()=>{
+  try{
+    const d=await api('/rest/v1/messages?select=from_id,from_name&to_id=eq.'+userId+'&order=id.desc&limit=100');
+    const list=[...new Map(d.map(m=>[m.from_id,m.from_name]))];
+    $('senders').replaceChildren(...list.map(([id,name])=>{
+      const b=document.createElement('button');
+      b.textContent='✉️ '+name;
+      b.onclick=()=>openCard(id,name);
+      return b;
+    }));
+    if(!list.length)$('senders').textContent='መልዕክት የለም።';
+  }catch(e){fail(e)}
+};
 async function leaveSeat(){
   clearInterval(timer);
   const id=roomId;
@@ -248,8 +316,7 @@ try{$('size').value=localStorage.getItem('seatCount')||'8'}catch(e){}
 $('size').onchange=()=>{try{localStorage.setItem('seatCount',$('size').value)}catch(e){}drawSeats()};
 addEventListener('pagehide',()=>{if(roomId!==null)fetch(URL_+mySeatPath(roomId),{method:'DELETE',headers:headers(),keepalive:true})});
 $('mic').onclick=toggleMic;
-$('gbtn').onclick=sendGift;
-$('back').onclick=async()=>{await leaveSeat();await leaveVoice();say('');$('room').hidden=true;$('rooms').hidden=false};
+$('back').onclick=async()=>{closeCard();await leaveSeat();await leaveVoice();say('');$('room').hidden=true;$('rooms').hidden=false};
 $('reload').onclick=()=>loadRooms().catch(e=>say('አልተሳካም፦ '+e.message));
 $('newroom').addEventListener('submit',async e=>{
   e.preventDefault();
