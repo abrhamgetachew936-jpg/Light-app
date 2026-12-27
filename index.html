@@ -64,6 +64,11 @@ label{display:block;margin-top:10px}
       <select id="size"><option>8</option><option>16</option><option>24</option><option>32</option><option>37</option></select>
     </label>
     <div id="seats"></div>
+    <label>ስጦታ ለማን
+      <select id="to"></select>
+    </label>
+    <select id="amount" aria-label="የCoin ብዛት"><option>10</option><option>20</option><option>100</option><option>1000</option><option>10000</option></select>
+    <button id="gbtn">ስጦታ ላክ</button>
     <button id="mic" disabled>ማይክ ክፈት</button>
     <button id="back">ተመለስ</button>
   </section>
@@ -111,7 +116,28 @@ async function loadRooms(){
   }));
   if(!rooms.length)$('list').textContent='ገና ክፍል የለም። የመጀመሪያውን ይፍጠሩ።';
 }
+let toKey='';
+function drawTo(){
+  const key=JSON.stringify(seats.map(x=>[x.user_id,x.name]));
+  if(key===toKey)return;
+  toKey=key;
+  const old=$('to').value;
+  $('to').replaceChildren(...seats.map(x=>new Option(x.name,x.user_id)));
+  if(seats.some(x=>x.user_id===old))$('to').value=old;
+}
+async function sendGift(){
+  const to=$('to').value,amount=Number($('amount').value);
+  if(!to)return say('መጀመሪያ አንድ ሰው ወንበር ላይ መቀመጥ አለበት።');
+  $('gbtn').disabled=true;
+  try{
+    const d=await api('/rest/v1/rpc/send_gift',{p_room:roomId,p_to:to,p_amount:amount});
+    $('coins').textContent=d.coins;$('gift').textContent=d.gift;
+    say('ስጦታው ተልኳል 🎁');
+  }catch(e){say('አልተሳካም፦ '+e.message)}
+  $('gbtn').disabled=false;
+}
 function drawSeats(){
+  drawTo();
   const n=Math.max(Number($('size').value),...seats.map(s=>s.seat_no));
   $('seats').replaceChildren(...Array.from({length:n},(_,i)=>{
     const no=i+1,who=seats.find(s=>s.seat_no===no);
@@ -222,6 +248,7 @@ try{$('size').value=localStorage.getItem('seatCount')||'8'}catch(e){}
 $('size').onchange=()=>{try{localStorage.setItem('seatCount',$('size').value)}catch(e){}drawSeats()};
 addEventListener('pagehide',()=>{if(roomId!==null)fetch(URL_+mySeatPath(roomId),{method:'DELETE',headers:headers(),keepalive:true})});
 $('mic').onclick=toggleMic;
+$('gbtn').onclick=sendGift;
 $('back').onclick=async()=>{await leaveSeat();await leaveVoice();say('');$('room').hidden=true;$('rooms').hidden=false};
 $('reload').onclick=()=>loadRooms().catch(e=>say('አልተሳካም፦ '+e.message));
 $('newroom').addEventListener('submit',async e=>{
