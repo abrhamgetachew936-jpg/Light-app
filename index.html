@@ -157,7 +157,11 @@ async function openRoom(room){
   roomId=String(room.id);seats=[];drawSeats();
   $('rooms').hidden=true;$('room').hidden=false;
   clearInterval(timer);
-  timer=setInterval(()=>{if(!busy)loadSeats().catch(()=>{})},3000);
+  timer=setInterval(async()=>{
+    if(busy||roomId===null)return;
+    await api('/rest/v1/rpc/heartbeat',{p_room:roomId}).catch(()=>{});
+    loadSeats().catch(()=>{});
+  },3000);
   loadSeats().catch(e=>say('ወንበሮቹ አልተጫኑም፦ '+e.message));
   await joinVoice(String(room.id));
 }
