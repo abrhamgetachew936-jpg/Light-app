@@ -55,6 +55,13 @@ label{display:block;margin-top:10px}
     <select id="color" aria-label="የስም ቀለም"><option value="#d99a00">ወርቃማ</option><option value="#e6468c">ሮዝ</option><option value="#1f9d55">አረንጓዴ</option><option value="#e0453a">ቀይ</option></select>
     <button id="bcolor">የስም ቀለም፦ 500 coin (ለVIP ነፃ)</button>
     <button id="bvip">👑 VIP፦ 4,000 coin</button>
+    <h3>💰 Coin ግዛ</h3>
+    <p id="payinfo"></p>
+    <form id="order">
+      <select id="pack" aria-label="ጥቅል"><option value="1000">1,000 coin፦ 15 ብር</option><option value="10000">10,000 coin፦ 150 ብር</option><option value="100000">100,000 coin፦ 1500 ብር</option></select>
+      <input id="ref" type="text" placeholder="የክፍያ Transaction ቁጥር" minlength="6" maxlength="40" required>
+      <button>ጥያቄ ላክ</button>
+    </form>
     <button id="out">ውጣ</button>
   </section>
   <section id="rooms">
@@ -129,6 +136,7 @@ async function show(t){
   $('hello').textContent='ሰላም '+(p.name||'');
   $('free').textContent=p.free_points;$('gift').textContent=p.gift_points;$('coins').textContent=p.coins;
   $('auth').hidden=true;$('me').hidden=false;say('');
+  api('/rest/v1/pay_info?select=info').then(d=>$('payinfo').textContent=d[0]?d[0].info:'').catch(()=>{});
   await loadRooms();
 }
 async function loadRooms(){
@@ -375,6 +383,15 @@ addEventListener('pagehide',()=>{if(roomId!==null)fetch(URL_+mySeatPath(roomId),
 $('mic').onclick=toggleMic;
 $('back').onclick=async()=>{closeCard();await leaveSeat();await leaveVoice();say('');$('room').hidden=true;$('rooms').hidden=false};
 $('reload').onclick=()=>loadRooms().catch(e=>say('አልተሳካም፦ '+e.message));
+$('order').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=e.submitter;btn.disabled=true;
+  try{
+    await api('/rest/v1/rpc/order_coins',{p_coins:Number($('pack').value),p_ref:$('ref').value});
+    $('ref').value='';say('ጥያቄዎ ተልኳል። ከተረጋገጠ በኋላ coin ይገባል።');
+  }catch(err){say(err.code==='23505'?'ይህ Transaction ቁጥር ቀድሞ ተልኳል።':'አልተሳካም፦ '+err.message)}
+  btn.disabled=false;
+});
 $('newroom').addEventListener('submit',async e=>{
   e.preventDefault();
   const title=$('title').value.trim();
