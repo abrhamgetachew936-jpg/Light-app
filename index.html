@@ -43,6 +43,7 @@ label{display:block;margin-top:10px}
   <section>
     <h2 id="hello"></h2>
     <p>ነፃ point፦ <b id="free"></b></p>
+    <p>ዛሬ፦ <b id="today">-</b> / 10000</p>
     <p>የgift point፦ <b id="gift"></b></p>
     <p>Coin፦ <b id="coins"></b></p>
     <button id="out">ውጣ</button>
@@ -159,7 +160,8 @@ async function openRoom(room){
   clearInterval(timer);
   timer=setInterval(async()=>{
     if(busy||roomId===null)return;
-    await api('/rest/v1/rpc/heartbeat',{p_room:roomId}).catch(()=>{});
+    const d=await api('/rest/v1/rpc/heartbeat',{p_room:roomId}).catch(()=>null);
+    if(d&&d.free!=null){$('free').textContent=d.free;$('today').textContent=d.today}
     loadSeats().catch(()=>{});
   },3000);
   loadSeats().catch(e=>say('ወንበሮቹ አልተጫኑም፦ '+e.message));
